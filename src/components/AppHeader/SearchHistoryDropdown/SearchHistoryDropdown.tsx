@@ -1,5 +1,5 @@
 import locale from '../AppHeader.locale.ts'
-import styles from '../AppHeader.module.css'
+import styles from './SearchHistoryDropdown.module.css'
 
 type SearchHistoryDropdownProps = {
   visibleSearchHistory: string[]
@@ -21,7 +21,7 @@ function SearchHistoryDropdown({
   return (
     <div className={styles.searchHistoryDropdown}>
       <div className={styles.searchHistoryHeader}>
-        <p className={styles.sectionLabel}>{locale.recentCities}</p>
+        <p className={styles.recentCitiesLabel}>{locale.recentCities}</p>
         <span>{locale.shownCount(visibleSearchHistory.length)}</span>
       </div>
 

@@ -1,5 +1,5 @@
 import locale from '../AppHeader.locale.ts'
-import styles from '../AppHeader.module.css'
+import styles from './AppHeaderSearchForm.module.css'
 import type { FormEvent } from 'react'
 
 type AppHeaderSearchFormProps = {
