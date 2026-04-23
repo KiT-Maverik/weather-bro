@@ -6,9 +6,9 @@ import ForecastSection from './components/ForecastSection/ForecastSection'
 import SearchHistorySection from './components/SearchHistorySection/SearchHistorySection'
 import {
   getStoredSearchHistory,
-  maxRememberedQueries,
-  searchHistoryStorageKey,
 } from './utils/searchHistory'
+import {LOCAL_STORAGE_TOKEN} from "./config/constants/local-storage.constants.ts";
+import {HISTORY_SIZE} from "./config/constants/product.constants.ts";
 
 type AppTab = 'forecast' | 'history'
 
@@ -30,7 +30,7 @@ function App() {
 
   useEffect(() => {
     window.localStorage.setItem(
-      searchHistoryStorageKey,
+        LOCAL_STORAGE_TOKEN.HISTORY,
       JSON.stringify(searchHistory),
     )
   }, [searchHistory])
@@ -61,7 +61,7 @@ function App() {
         (item) => item.toLowerCase() !== trimmedValue.toLowerCase(),
       )
 
-      return [trimmedValue, ...nextHistory].slice(0, maxRememberedQueries)
+      return [trimmedValue, ...nextHistory].slice(0, HISTORY_SIZE)
     })
   }
 
