@@ -102,6 +102,13 @@
   box-shadow: 0 12px 24px rgba(206, 91, 38, 0.22);
 }
 
+.submitButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 .submitButton:focus-visible,
 .historyOption:focus-visible,
 .historyDelete:focus-visible {

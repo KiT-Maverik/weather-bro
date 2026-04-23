@@ -15,6 +15,8 @@ function AppHeaderSearchForm({
   onSearchFocus,
   onSearchSubmit,
 }: AppHeaderSearchFormProps) {
+  const isSubmitDisabled = query.trim().length === 0
+
   return (
     <form className={styles.searchBar} onSubmit={onSearchSubmit}>
       <label className={styles.searchInput} htmlFor="city-search">
@@ -33,7 +35,11 @@ function AppHeaderSearchForm({
           placeholder={locale.searchPlaceholder}
         />
       </label>
-      <button className={styles.submitButton} type="submit">
+      <button
+        className={styles.submitButton}
+        type="submit"
+        disabled={isSubmitDisabled}
+      >
         {locale.searchSubmit}
       </button>
     </form>
