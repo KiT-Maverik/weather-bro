@@ -1,10 +1,17 @@
 import ForecastGrid from './ForecastGrid/ForecastGrid'
-import ForecastErrorState from './states/ForecastErrorState'
-import ForecastIdleState from './states/ForecastIdleState'
-import ForecastLoadingState from './states/ForecastLoadingState'
+import ForecastErrorState from './states/ForecastErrorState/ForecastErrorState'
+import ForecastIdleState from './states/ForecastIdleState/ForecastIdleState'
+import ForecastLoadingState from './states/ForecastLoadingState/ForecastLoadingState'
 import locale from './ForecastSection.locale.ts'
 import styles from './ForecastSection.module.css'
-import type { ForecastSectionProps } from './ForecastSection.types'
+import type { WeatherReport, WeatherStatus } from '../../types/weather'
+
+export type ForecastSectionProps = {
+  status: WeatherStatus
+  submittedCity: string
+  weatherReport: WeatherReport | null
+  errorMessage: string
+}
 
 function ForecastSection({
   status,

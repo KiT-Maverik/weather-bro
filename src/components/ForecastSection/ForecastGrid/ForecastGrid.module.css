@@ -1,0 +1,66 @@
+.weatherGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.weatherCard {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid rgba(28, 44, 62, 0.1);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.weatherCard h3,
+.weatherCard p {
+  margin: 0;
+}
+
+.weatherCard h3 {
+  color: var(--heading);
+}
+
+.weatherCardFeature {
+  grid-column: span 2;
+  background:
+    linear-gradient(135deg, rgba(206, 91, 38, 0.18), rgba(255, 255, 255, 0.9)),
+    rgba(255, 255, 255, 0.84);
+}
+
+.cardCategory {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.temperatureReading {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3rem, 8vw, 5rem);
+  line-height: 0.9;
+  color: var(--heading);
+}
+
+.temperatureReading span {
+  font-size: 0.38em;
+  vertical-align: top;
+}
+
+.weatherDescription {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .weatherGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .weatherCardFeature {
+    grid-column: auto;
+  }
+}

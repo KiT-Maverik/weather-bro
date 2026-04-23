@@ -1,6 +1,10 @@
-import locale from '../ForecastSection.locale.ts'
-import styles from '../ForecastSection.module.css'
-import type { ForecastGridProps } from '../ForecastSection.types'
+import locale from './ForecastGrid.locale.ts'
+import styles from './ForecastGrid.module.css'
+import type {WeatherReport} from "../../../types/weather.ts";
+
+export type ForecastGridProps = {
+    weatherReport: WeatherReport
+}
 
 function ForecastGrid({ weatherReport }: ForecastGridProps) {
   return (

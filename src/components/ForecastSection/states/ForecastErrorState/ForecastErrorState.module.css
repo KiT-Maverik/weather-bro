@@ -1,0 +1,20 @@
+.weatherState {
+  display: grid;
+  gap: 8px;
+  min-height: 220px;
+  place-content: center;
+  padding: 24px;
+  border: 1px solid rgba(177, 61, 43, 0.2);
+  border-radius: 22px;
+  background: rgba(177, 61, 43, 0.08);
+  text-align: center;
+}
+
+.weatherState h3,
+.weatherState p {
+  margin: 0;
+}
+
+.weatherState h3 {
+  color: var(--heading);
+}
