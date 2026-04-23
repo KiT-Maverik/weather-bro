@@ -4,21 +4,24 @@ import appStyles from './App.module.css'
 import AppHeader from './components/AppHeader/AppHeader'
 import ForecastSection from './components/ForecastSection/ForecastSection'
 import SearchHistorySection from './components/SearchHistorySection/SearchHistorySection'
-import {
-  getStoredSearchHistory,
-} from './utils/searchHistory'
-import {LOCAL_STORAGE_TOKEN} from "./config/constants/local-storage.constants.ts";
-import {HISTORY_SIZE} from "./config/constants/product.constants.ts";
+import { LOCAL_STORAGE_TOKEN } from './config/constants/local-storage.constants.ts'
+import { HISTORY_SIZE } from './config/constants/product.constants.ts'
+import { getStoredSearchHistory } from './utils/searchHistory'
 
 type AppTab = 'forecast' | 'history'
+const UNDO_CLEAR_DURATION_MS = 5000
 
 function App() {
   const [query, setQuery] = useState('')
   const [submittedCity, setSubmittedCity] = useState('')
   const [searchHistory, setSearchHistory] = useState<string[]>(getStoredSearchHistory)
+  const [undoHistory, setUndoHistory] = useState<string[] | null>(null)
+  const [undoProgress, setUndoProgress] = useState(0)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<AppTab>('forecast')
   const searchAreaRef = useRef<HTMLDivElement>(null)
+  const clearHistoryTimeoutRef = useRef<number | null>(null)
+  const clearHistoryIntervalRef = useRef<number | null>(null)
   const { weatherReport, status, errorMessage } = useWeatherForecast(submittedCity)
 
   const normalizedQuery = query.trim().toLowerCase()
@@ -30,7 +33,7 @@ function App() {
 
   useEffect(() => {
     window.localStorage.setItem(
-        LOCAL_STORAGE_TOKEN.HISTORY,
+      LOCAL_STORAGE_TOKEN.HISTORY,
       JSON.stringify(searchHistory),
     )
   }, [searchHistory])
@@ -49,12 +52,44 @@ function App() {
     }
   }, [])
 
+  useEffect(() => {
+    return () => {
+      if (clearHistoryTimeoutRef.current !== null) {
+        window.clearTimeout(clearHistoryTimeoutRef.current)
+      }
+
+      if (clearHistoryIntervalRef.current !== null) {
+        window.clearInterval(clearHistoryIntervalRef.current)
+      }
+    }
+  }, [])
+
+  function clearUndoTimers() {
+    if (clearHistoryTimeoutRef.current !== null) {
+      window.clearTimeout(clearHistoryTimeoutRef.current)
+      clearHistoryTimeoutRef.current = null
+    }
+
+    if (clearHistoryIntervalRef.current !== null) {
+      window.clearInterval(clearHistoryIntervalRef.current)
+      clearHistoryIntervalRef.current = null
+    }
+  }
+
+  function resetUndoState() {
+    clearUndoTimers()
+    setUndoHistory(null)
+    setUndoProgress(0)
+  }
+
   function rememberQuery(value: string) {
     const trimmedValue = value.trim()
 
     if (!trimmedValue) {
       return
     }
+
+    resetUndoState()
 
     setSearchHistory((currentHistory) => {
       const nextHistory = currentHistory.filter(
@@ -89,9 +124,50 @@ function App() {
   }
 
   function handleHistoryDelete(value: string) {
+    resetUndoState()
+
     setSearchHistory((currentHistory) =>
       currentHistory.filter((item) => item.toLowerCase() !== value.toLowerCase()),
     )
+  }
+
+  function handleClearHistory() {
+    if (searchHistory.length === 0) {
+      return
+    }
+
+    const historySnapshot = [...searchHistory]
+    const startedAt = Date.now()
+
+    clearUndoTimers()
+    setUndoProgress(100)
+    setUndoHistory(historySnapshot)
+    setSearchHistory([])
+
+    clearHistoryIntervalRef.current = window.setInterval(() => {
+      const elapsed = Date.now() - startedAt
+      const nextProgress = Math.max(
+        0,
+        ((UNDO_CLEAR_DURATION_MS - elapsed) / UNDO_CLEAR_DURATION_MS) * 100,
+      )
+
+      setUndoProgress(nextProgress)
+    }, 100)
+
+    clearHistoryTimeoutRef.current = window.setTimeout(() => {
+      clearUndoTimers()
+      setUndoHistory(null)
+      setUndoProgress(0)
+    }, UNDO_CLEAR_DURATION_MS)
+  }
+
+  function handleUndoClearHistory() {
+    if (!undoHistory) {
+      return
+    }
+
+    setSearchHistory(undoHistory)
+    resetUndoState()
   }
 
   return (
@@ -165,8 +241,12 @@ function App() {
           >
             <SearchHistorySection
               searchHistory={searchHistory}
+              canUndoClear={undoHistory !== null}
+              undoProgress={undoProgress}
               onHistorySelect={handleHistorySelect}
               onHistoryDelete={handleHistoryDelete}
+              onClearHistory={handleClearHistory}
+              onUndoClear={handleUndoClearHistory}
             />
           </div>
         )}

@@ -18,6 +18,18 @@
   gap: 16px;
 }
 
+.historyToolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.clearHistoryControl {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
 .sectionLabel,
 .cardCategory {
   margin: 0;
@@ -84,9 +96,52 @@
 }
 
 .historyActionButton:focus-visible,
+.clearHistoryButton:focus-visible,
 .historyDelete:focus-visible {
   outline: 2px solid rgba(206, 91, 38, 0.5);
   outline-offset: 2px;
+}
+
+.clearHistoryButton {
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(24, 38, 54, 0.08);
+  color: var(--heading);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clearHistoryButton:hover {
+  background: rgba(24, 38, 54, 0.14);
+}
+
+.clearHistoryButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.clearHistoryButton:disabled:hover {
+  background: rgba(24, 38, 54, 0.08);
+}
+
+.undoProgressBar {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(24, 38, 54, 0.12);
+}
+
+.undoProgressValue {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(206, 91, 38, 0.95), rgba(250, 170, 70, 0.92));
+  transition: transform 100ms linear;
 }
 
 .historyDelete {
@@ -121,9 +176,14 @@
 
 @media (max-width: 900px) {
   .sectionHeading,
+  .historyToolbar,
   .historyPanelItem,
   .historyPanelActions {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .clearHistoryControl {
+    justify-items: stretch;
   }
 }

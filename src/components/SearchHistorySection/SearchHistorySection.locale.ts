@@ -1,6 +1,8 @@
 const locale = {
   sectionLabel: 'Search history',
   sectionSummary: 'Cities you searched for most recently.',
+  clearHistory: 'Clear history',
+  undoClear: 'Undo',
   cardLabel: 'Remembered city',
   viewForecast: 'View forecast',
   deleteLabel: 'Delete',

@@ -3,21 +3,56 @@ import styles from './SearchHistorySection.module.css'
 
 type SearchHistorySectionProps = {
   searchHistory: string[]
+  canUndoClear: boolean
+  undoProgress: number
   onHistorySelect: (value: string) => void
   onHistoryDelete: (value: string) => void
+  onClearHistory: () => void
+  onUndoClear: () => void
 }
 
 function SearchHistorySection({
   searchHistory,
+  canUndoClear,
+  undoProgress,
   onHistorySelect,
   onHistoryDelete,
+  onClearHistory,
+  onUndoClear,
 }: SearchHistorySectionProps) {
+  const isActionDisabled = searchHistory.length === 0 && !canUndoClear
+
   return (
     <section className={styles.historySection}>
       <div className={styles.sectionHeading}>
         <div>
           <p className={styles.sectionLabel}>{locale.sectionLabel}</p>
           <p className={styles.sectionSummary}>{locale.sectionSummary}</p>
+        </div>
+        <div className={styles.historyToolbar}>
+          <div className={styles.clearHistoryControl}>
+            <button
+              className={styles.clearHistoryButton}
+              type="button"
+              disabled={isActionDisabled}
+              onClick={canUndoClear ? onUndoClear : onClearHistory}
+            >
+              {canUndoClear ? locale.undoClear : locale.clearHistory}
+            </button>
+            {canUndoClear ? (
+              <div
+                className={styles.undoProgressBar}
+                aria-hidden="true"
+                data-testid="undo-progress-bar"
+              >
+                <span
+                  className={styles.undoProgressValue}
+                  data-testid="undo-progress-value"
+                  style={{ transform: `scaleX(${undoProgress / 100})` }}
+                />
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
 

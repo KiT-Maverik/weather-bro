@@ -9,8 +9,12 @@ function renderSearchHistorySection(
 ) {
   const props: ComponentProps<typeof SearchHistorySection> = {
     searchHistory: [],
+    canUndoClear: false,
+    undoProgress: 0,
     onHistorySelect: vi.fn(),
     onHistoryDelete: vi.fn(),
+    onClearHistory: vi.fn(),
+    onUndoClear: vi.fn(),
     ...overrides,
   }
 
@@ -29,6 +33,7 @@ describe('SearchHistorySection', () => {
     expect(
       screen.getByText(/your searched cities will appear here after you submit them/i),
     ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /clear history/i })).toBeDisabled()
   })
 
   it('renders history list and forwards actions', async () => {
@@ -46,5 +51,25 @@ describe('SearchHistorySection', () => {
       screen.getByRole('button', { name: /delete lviv from search history/i }),
     )
     expect(props.onHistoryDelete).toHaveBeenCalledWith('Lviv')
+
+    await user.click(screen.getByRole('button', { name: /clear history/i }))
+    expect(props.onClearHistory).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders undo controls when history can be restored', async () => {
+    const { props, user } = renderSearchHistorySection({
+      canUndoClear: true,
+      undoProgress: 64,
+    })
+
+    expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument()
+    expect(screen.queryByText(/history cleared/i)).not.toBeInTheDocument()
+    expect(screen.getByTestId('undo-progress-bar')).toBeInTheDocument()
+    expect(screen.getByTestId('undo-progress-value')).toHaveStyle({
+      transform: 'scaleX(0.64)',
+    })
+
+    await user.click(screen.getByRole('button', { name: /undo/i }))
+    expect(props.onUndoClear).toHaveBeenCalledTimes(1)
   })
 })
