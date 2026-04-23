@@ -1,8 +1,10 @@
-import type { FormEvent, RefObject } from 'react'
 import styles from './AppHeader.module.css'
 import locale from './AppHeader.locale.ts'
+import AppHeaderSearchForm from './AppHeaderSearchForm/AppHeaderSearchForm'
+import SearchHistoryDropdown from './SearchHistoryDropdown'
+import type { FormEvent, RefObject } from 'react'
 
-type AppHeaderProps = {
+export type AppHeaderProps = {
   query: string
   isHistoryOpen: boolean
   searchHistory: string[]
@@ -34,66 +36,19 @@ function AppHeader({
       </div>
 
       <div className={styles.searchArea} ref={searchAreaRef}>
-        <form className={styles.searchBar} onSubmit={onSearchSubmit}>
-          <label className={styles.searchInput} htmlFor="city-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M10.5 4a6.5 6.5 0 1 0 4.04 11.6l4.43 4.42 1.41-1.41-4.42-4.43A6.5 6.5 0 0 0 10.5 4Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"
-                fill="currentColor"
-              />
-            </svg>
-            <input
-              id="city-search"
-              type="search"
-              value={query}
-              onChange={(event) => onQueryChange(event.target.value)}
-              onFocus={onSearchFocus}
-              placeholder={locale.searchPlaceholder}
-            />
-          </label>
-          <button className={styles.submitButton} type="submit">
-            {locale.searchSubmit}
-          </button>
-        </form>
+        <AppHeaderSearchForm
+          query={query}
+          onQueryChange={onQueryChange}
+          onSearchFocus={onSearchFocus}
+          onSearchSubmit={onSearchSubmit}
+        />
 
-        {isHistoryOpen && searchHistory.length > 0 ? (
-          <div className={styles.searchHistoryDropdown}>
-            <div className={styles.searchHistoryHeader}>
-              <p className={styles.sectionLabel}>{locale.recentCities}</p>
-              <span>{locale.shownCount(visibleSearchHistory.length)}</span>
-            </div>
-
-            {visibleSearchHistory.length > 0 ? (
-              <ul className={styles.searchHistoryList}>
-                {visibleSearchHistory.map((item) => (
-                  <li className={styles.searchHistoryItem} key={item}>
-                    <button
-                      className={styles.historyOption}
-                      type="button"
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => onHistorySelect(item)}
-                    >
-                      {item}
-                    </button>
-                    <button
-                      className={styles.historyDelete}
-                      type="button"
-                      aria-label={locale.deleteAriaLabel(item)}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => onHistoryDelete(item)}
-                    >
-                      {locale.deleteLabel}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={styles.searchHistoryEmpty}>
-                {locale.searchHistoryEmpty}
-              </p>
-            )}
-          </div>
-        ) : null}
+        <SearchHistoryDropdown
+          isVisible={isHistoryOpen && searchHistory.length > 0}
+          visibleSearchHistory={visibleSearchHistory}
+          onHistorySelect={onHistorySelect}
+          onHistoryDelete={onHistoryDelete}
+        />
       </div>
     </header>
   )
