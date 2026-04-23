@@ -1,28 +1,33 @@
-import { createRef, type ComponentProps } from 'react'
+import type { ComponentProps } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { Provider } from 'react-redux'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { readSearchHistory } from '../../config/store'
+import { createAppStore } from '../../config/store/store'
 import AppHeader from './AppHeader'
 
 function renderAppHeader(overrides: Partial<ComponentProps<typeof AppHeader>> = {}) {
+  const store = createAppStore()
   const props: ComponentProps<typeof AppHeader> = {
     query: '',
-    isHistoryOpen: false,
-    searchHistory: [],
-    visibleSearchHistory: [],
-    searchAreaRef: createRef<HTMLDivElement>(),
     onQueryChange: vi.fn(),
-    onSearchFocus: vi.fn(),
     onSearchSubmit: vi.fn(),
     onHistorySelect: vi.fn(),
-    onHistoryDelete: vi.fn(),
     ...overrides,
   }
 
+  store.dispatch(readSearchHistory(['Kyiv', 'Lviv']))
+
   return {
     props,
+    store,
     user: userEvent.setup(),
-    ...render(<AppHeader {...props} />),
+    ...render(
+      <Provider store={store}>
+        <AppHeader {...props} />
+      </Provider>,
+    ),
   }
 }
 
@@ -51,29 +56,27 @@ describe('AppHeader', () => {
 
   it('renders the dropdown and forwards history item actions', async () => {
     const { user, props } = renderAppHeader({
-      isHistoryOpen: true,
-      searchHistory: ['Kyiv', 'Lviv'],
-      visibleSearchHistory: ['Kyiv', 'Lviv'],
+      query: '',
     })
 
-    await user.click(screen.getByRole('button', { name: 'Kyiv' }))
-    expect(props.onHistorySelect).toHaveBeenCalledWith('Kyiv')
-
+    await user.click(screen.getByRole('searchbox'))
     await user.click(
       screen.getByRole('button', {
         name: /delete lviv from remembered cities/i,
       }),
     )
-    expect(props.onHistoryDelete).toHaveBeenCalledWith('Lviv')
+    expect(screen.queryByRole('button', { name: 'Lviv' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Kyiv' }))
+    expect(props.onHistorySelect).toHaveBeenCalledWith('Kyiv')
   })
 
   it('shows the empty dropdown state when history is open but no visible matches remain', () => {
     renderAppHeader({
-      isHistoryOpen: true,
-      searchHistory: ['Kyiv'],
-      visibleSearchHistory: [],
+      query: 'Rome',
     })
 
+    fireEvent.focus(screen.getByRole('searchbox'))
     expect(
       screen.getByText(/no remembered cities match the current text/i),
     ).toBeInTheDocument()

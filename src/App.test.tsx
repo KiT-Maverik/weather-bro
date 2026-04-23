@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { Provider } from 'react-redux'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
-import { LOCAL_STORAGE_TOKEN } from './config/constants/local-storage.constants.ts'
+import { readSearchHistory } from './config/store'
+import { createAppStore } from './config/store/store'
 
 vi.mock('./api/useWeatherForecast', () => ({
   default: vi.fn(() => ({
@@ -14,7 +16,6 @@ vi.mock('./api/useWeatherForecast', () => ({
 describe('App history clearing', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    window.localStorage.clear()
   })
 
   afterEach(() => {
@@ -22,13 +23,20 @@ describe('App history clearing', () => {
     vi.useRealTimers()
   })
 
-  it('restores cleared history when undo is clicked within 5 seconds', async () => {
-    window.localStorage.setItem(
-      LOCAL_STORAGE_TOKEN.HISTORY,
-      JSON.stringify(['Kyiv', 'Lviv']),
-    )
+  function renderAppWithHistory(searchHistory: string[]) {
+    const store = createAppStore()
 
-    render(<App />)
+    store.dispatch(readSearchHistory(searchHistory))
+
+    return render(
+      <Provider store={store}>
+        <App />
+      </Provider>,
+    )
+  }
+
+  it('restores cleared history when undo is clicked within 5 seconds', async () => {
+    renderAppWithHistory(['Kyiv', 'Lviv'])
 
     fireEvent.click(screen.getByRole('tab', { name: /search history/i }))
     fireEvent.click(screen.getByRole('button', { name: /clear history/i }))
@@ -45,12 +53,7 @@ describe('App history clearing', () => {
   })
 
   it('drops the undo option after 5 seconds', async () => {
-    window.localStorage.setItem(
-      LOCAL_STORAGE_TOKEN.HISTORY,
-      JSON.stringify(['Odesa']),
-    )
-
-    render(<App />)
+    renderAppWithHistory(['Odesa'])
 
     fireEvent.click(screen.getByRole('tab', { name: /search history/i }))
     fireEvent.click(screen.getByRole('button', { name: /clear history/i }))

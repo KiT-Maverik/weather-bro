@@ -1,25 +1,26 @@
+import {
+  cancelClear,
+  deleteSearchQuery,
+  scheduleClear,
+  useAppDispatch,
+  useAppSelector,
+} from '../../config/store'
 import locale from './SearchHistorySection.locale.ts'
 import styles from './SearchHistorySection.module.css'
 
 type SearchHistorySectionProps = {
-  searchHistory: string[]
-  canUndoClear: boolean
-  undoProgress: number
   onHistorySelect: (value: string) => void
-  onHistoryDelete: (value: string) => void
-  onClearHistory: () => void
-  onUndoClear: () => void
 }
 
 function SearchHistorySection({
-  searchHistory,
-  canUndoClear,
-  undoProgress,
   onHistorySelect,
-  onHistoryDelete,
-  onClearHistory,
-  onUndoClear,
 }: SearchHistorySectionProps) {
+  const dispatch = useAppDispatch()
+  const searchHistory = useAppSelector((state) => state.searchHistory.items)
+  const canUndoClear = useAppSelector(
+    (state) => state.searchHistory.undoSnapshot !== null,
+  )
+  const undoProgress = useAppSelector((state) => state.searchHistory.undoProgress)
   const isActionDisabled = searchHistory.length === 0 && !canUndoClear
 
   return (
@@ -35,7 +36,9 @@ function SearchHistorySection({
               className={styles.clearHistoryButton}
               type="button"
               disabled={isActionDisabled}
-              onClick={canUndoClear ? onUndoClear : onClearHistory}
+              onClick={() =>
+                dispatch(canUndoClear ? cancelClear() : scheduleClear())
+              }
             >
               {canUndoClear ? locale.undoClear : locale.clearHistory}
             </button>
@@ -76,7 +79,7 @@ function SearchHistorySection({
                   className={styles.historyDelete}
                   type="button"
                   aria-label={locale.deleteAriaLabel(city)}
-                  onClick={() => onHistoryDelete(city)}
+                  onClick={() => dispatch(deleteSearchQuery(city))}
                 >
                   {locale.deleteLabel}
                 </button>

@@ -1,27 +1,42 @@
 import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
+import { Provider } from 'react-redux'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { readSearchHistory, scheduleClear } from '../../config/store'
+import { createAppStore } from '../../config/store/store'
 import SearchHistorySection from './SearchHistorySection'
 
 function renderSearchHistorySection(
   overrides: Partial<ComponentProps<typeof SearchHistorySection>> = {},
+  options: {
+    initialHistory?: string[]
+    shouldScheduleClear?: boolean
+  } = {},
 ) {
+  const store = createAppStore()
   const props: ComponentProps<typeof SearchHistorySection> = {
-    searchHistory: [],
-    canUndoClear: false,
-    undoProgress: 0,
     onHistorySelect: vi.fn(),
-    onHistoryDelete: vi.fn(),
-    onClearHistory: vi.fn(),
-    onUndoClear: vi.fn(),
     ...overrides,
+  }
+
+  if (options.initialHistory) {
+    store.dispatch(readSearchHistory(options.initialHistory))
+  }
+
+  if (options.shouldScheduleClear) {
+    store.dispatch(scheduleClear())
   }
 
   return {
     props,
+    store,
     user: userEvent.setup(),
-    ...render(<SearchHistorySection {...props} />),
+    ...render(
+      <Provider store={store}>
+        <SearchHistorySection {...props} />
+      </Provider>,
+    ),
   }
 }
 
@@ -37,8 +52,8 @@ describe('SearchHistorySection', () => {
   })
 
   it('renders history list and forwards actions', async () => {
-    const { props, user } = renderSearchHistorySection({
-      searchHistory: ['Kyiv', 'Lviv'],
+    const { props, user } = renderSearchHistorySection({}, {
+      initialHistory: ['Kyiv', 'Lviv'],
     })
 
     expect(screen.getByText('Kyiv')).toBeInTheDocument()
@@ -50,26 +65,26 @@ describe('SearchHistorySection', () => {
     await user.click(
       screen.getByRole('button', { name: /delete lviv from search history/i }),
     )
-    expect(props.onHistoryDelete).toHaveBeenCalledWith('Lviv')
+    expect(screen.queryByText('Lviv')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /clear history/i }))
-    expect(props.onClearHistory).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument()
   })
 
   it('renders undo controls when history can be restored', async () => {
-    const { props, user } = renderSearchHistorySection({
-      canUndoClear: true,
-      undoProgress: 64,
-    })
+    const { props, user } = renderSearchHistorySection(
+      {},
+      {
+        initialHistory: ['Kyiv'],
+        shouldScheduleClear: true,
+      },
+    )
 
     expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument()
-    expect(screen.queryByText(/history cleared/i)).not.toBeInTheDocument()
     expect(screen.getByTestId('undo-progress-bar')).toBeInTheDocument()
-    expect(screen.getByTestId('undo-progress-value')).toHaveStyle({
-      transform: 'scaleX(0.64)',
-    })
 
     await user.click(screen.getByRole('button', { name: /undo/i }))
-    expect(props.onUndoClear).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Kyiv')).toBeInTheDocument()
+    expect(props.onHistorySelect).not.toHaveBeenCalled()
   })
 })

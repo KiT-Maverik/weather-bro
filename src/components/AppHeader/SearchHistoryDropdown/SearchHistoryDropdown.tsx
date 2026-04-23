@@ -1,19 +1,20 @@
+import { deleteSearchQuery, useAppDispatch } from '../../../config/store'
 import locale from './SearchHistoryDropdown.locale.ts'
 import styles from './SearchHistoryDropdown.module.css'
 
 type SearchHistoryDropdownProps = {
   visibleSearchHistory: string[]
   onHistorySelect: (value: string) => void
-  onHistoryDelete: (value: string) => void
   isVisible: boolean
 }
 
 function SearchHistoryDropdown({
   visibleSearchHistory,
   onHistorySelect,
-  onHistoryDelete,
   isVisible,
 }: SearchHistoryDropdownProps) {
+  const dispatch = useAppDispatch()
+
   if (!isVisible) {
     return null
   }
@@ -42,7 +43,7 @@ function SearchHistoryDropdown({
                 type="button"
                 aria-label={locale.deleteAriaLabel(item)}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => onHistoryDelete(item)}
+                onClick={() => dispatch(deleteSearchQuery(item))}
               >
                 {locale.deleteLabel}
               </button>

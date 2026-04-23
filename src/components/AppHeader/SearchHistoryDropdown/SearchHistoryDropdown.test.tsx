@@ -1,24 +1,34 @@
 import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
+import { Provider } from 'react-redux'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { readSearchHistory } from '../../../config/store'
+import { createAppStore } from '../../../config/store/store'
 import SearchHistoryDropdown from './SearchHistoryDropdown'
 
 function renderSearchHistoryDropdown(
   overrides: Partial<ComponentProps<typeof SearchHistoryDropdown>> = {},
 ) {
+  const store = createAppStore()
   const props: ComponentProps<typeof SearchHistoryDropdown> = {
     visibleSearchHistory: [],
     onHistorySelect: vi.fn(),
-    onHistoryDelete: vi.fn(),
     isVisible: true,
     ...overrides,
   }
 
+  store.dispatch(readSearchHistory(['Kyiv', 'Lviv']))
+
   return {
     props,
+    store,
     user: userEvent.setup(),
-    ...render(<SearchHistoryDropdown {...props} />),
+    ...render(
+      <Provider store={store}>
+        <SearchHistoryDropdown {...props} />
+      </Provider>,
+    ),
   }
 }
 
@@ -36,7 +46,7 @@ describe('SearchHistoryDropdown', () => {
   })
 
   it('renders history items and forwards actions', async () => {
-    const { props, user } = renderSearchHistoryDropdown({
+    const { props, store, user } = renderSearchHistoryDropdown({
       visibleSearchHistory: ['Kyiv', 'Lviv'],
     })
 
@@ -48,6 +58,6 @@ describe('SearchHistoryDropdown', () => {
         name: /delete lviv from remembered cities/i,
       }),
     )
-    expect(props.onHistoryDelete).toHaveBeenCalledWith('Lviv')
+    expect(store.getState().searchHistory.items).toEqual(['Kyiv'])
   })
 })
