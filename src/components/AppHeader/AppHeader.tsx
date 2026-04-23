@@ -1,7 +1,7 @@
 import styles from './AppHeader.module.css'
 import locale from './AppHeader.locale.ts'
 import AppHeaderSearchForm from './AppHeaderSearchForm/AppHeaderSearchForm'
-import SearchHistoryDropdown from './SearchHistoryDropdown'
+import SearchHistoryDropdown from './SearchHistoryDropdown/SearchHistoryDropdown.tsx'
 import type { FormEvent, RefObject } from 'react'
 
 export type AppHeaderProps = {

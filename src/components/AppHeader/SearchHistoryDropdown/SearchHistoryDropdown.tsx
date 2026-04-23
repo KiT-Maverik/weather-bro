@@ -1,5 +1,5 @@
-import locale from './AppHeader.locale.ts'
-import styles from './AppHeader.module.css'
+import locale from '../AppHeader.locale.ts'
+import styles from '../AppHeader.module.css'
 
 type SearchHistoryDropdownProps = {
   visibleSearchHistory: string[]
