@@ -15,6 +15,52 @@
   padding: 28px;
 }
 
+.tabs {
+  display: inline-flex;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid rgba(28, 44, 62, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  justify-self: start;
+}
+
+.tabButton {
+  border: 0;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.tabButton:hover {
+  color: var(--heading);
+  background: rgba(206, 91, 38, 0.08);
+}
+
+.tabButtonActive {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 12px 24px rgba(206, 91, 38, 0.18);
+}
+
+.tabButton:focus-visible {
+  outline: 2px solid rgba(206, 91, 38, 0.45);
+  outline-offset: 2px;
+}
+
+.tabPanel {
+  display: grid;
+  gap: 24px;
+}
+
 @media (max-width: 900px) {
   .appShell {
     width: min(100%, calc(100% - 20px));
@@ -24,5 +70,15 @@
 
   .content {
     padding: 20px;
+  }
+
+  .tabs {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .tabButton {
+    flex: 1 1 0;
+    text-align: center;
   }
 }

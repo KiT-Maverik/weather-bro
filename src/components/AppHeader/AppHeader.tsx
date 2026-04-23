@@ -29,8 +29,7 @@ function AppHeader({
   return (
     <header className={styles.appHeader}>
       <div className={styles.brandBlock}>
-        <p className={styles.eyebrow}>City Forecast</p>
-        <h1>Weather forecast for any submitted city</h1>
+        <h1>Weather bro</h1>
       </div>
 
       <div className={styles.searchArea} ref={searchAreaRef}>
