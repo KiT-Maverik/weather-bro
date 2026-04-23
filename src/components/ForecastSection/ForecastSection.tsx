@@ -1,4 +1,5 @@
 import type { WeatherReport, WeatherStatus } from '../../types/weather'
+import locale from './ForecastSection.locale.ts'
 import styles from './ForecastSection.module.css'
 
 type ForecastSectionProps = {
@@ -18,41 +19,38 @@ function ForecastSection({
     <section className={styles.weatherSection}>
       <div className={styles.sectionHeading}>
         <div>
-          <p className={styles.sectionLabel}>Forecast</p>
+          <p className={styles.sectionLabel}>{locale.sectionLabel}</p>
           <p className={styles.sectionSummary}>
-            {weatherReport?.cityLabel ?? 'No city submitted yet'}
+            {weatherReport?.cityLabel ?? locale.sectionSummaryEmpty}
           </p>
         </div>
       </div>
 
       {status === 'loading' ? (
         <div className={styles.weatherState}>
-          <h3>Loading forecast</h3>
-          <p>Checking the latest weather data for {submittedCity}.</p>
+          <h3>{locale.loadingTitle}</h3>
+          <p>{locale.loadingDescription(submittedCity)}</p>
         </div>
       ) : null}
 
       {status === 'error' ? (
         <div className={`${styles.weatherState} ${styles.weatherStateError}`}>
-          <h3>Forecast unavailable</h3>
+          <h3>{locale.errorTitle}</h3>
           <p>{errorMessage}</p>
         </div>
       ) : null}
 
       {status === 'idle' ? (
         <div className={styles.weatherState}>
-          <h3>Search for a city</h3>
-          <p>
-            Enter a city name above to see the current temperature, weather
-            description, daily minimum and maximum, and wind speed.
-          </p>
+          <h3>{locale.idleTitle}</h3>
+          <p>{locale.idleDescription}</p>
         </div>
       ) : null}
 
       {status === 'success' && weatherReport ? (
         <div className={styles.weatherGrid}>
           <article className={`${styles.weatherCard} ${styles.weatherCardFeature}`}>
-            <p className={styles.cardCategory}>Current</p>
+            <p className={styles.cardCategory}>{locale.currentLabel}</p>
             <h3>{weatherReport.cityLabel}</h3>
             <p className={styles.temperatureReading}>
               {Math.round(weatherReport.currentTemperature)}
@@ -62,30 +60,30 @@ function ForecastSection({
           </article>
 
           <article className={styles.weatherCard}>
-            <p className={styles.cardCategory}>Today&apos;s low</p>
+            <p className={styles.cardCategory}>{locale.lowLabel}</p>
             <h3>
               {Math.round(weatherReport.minTemperature)}
               {weatherReport.temperatureUnit}
             </h3>
-            <p>Minimum temperature for the day.</p>
+            <p>{locale.lowDescription}</p>
           </article>
 
           <article className={styles.weatherCard}>
-            <p className={styles.cardCategory}>Today&apos;s high</p>
+            <p className={styles.cardCategory}>{locale.highLabel}</p>
             <h3>
               {Math.round(weatherReport.maxTemperature)}
               {weatherReport.temperatureUnit}
             </h3>
-            <p>Maximum temperature for the day.</p>
+            <p>{locale.highDescription}</p>
           </article>
 
           <article className={styles.weatherCard}>
-            <p className={styles.cardCategory}>Wind</p>
+            <p className={styles.cardCategory}>{locale.windLabel}</p>
             <h3>
               {Math.round(weatherReport.windSpeed)}
               {weatherReport.windSpeedUnit}
             </h3>
-            <p>Current wind speed.</p>
+            <p>{locale.windDescription}</p>
           </article>
         </div>
       ) : null}

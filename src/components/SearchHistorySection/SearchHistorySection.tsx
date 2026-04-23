@@ -1,3 +1,4 @@
+import locale from './SearchHistorySection.locale.ts'
 import styles from './SearchHistorySection.module.css'
 
 type SearchHistorySectionProps = {
@@ -15,10 +16,8 @@ function SearchHistorySection({
     <section className={styles.historySection}>
       <div className={styles.sectionHeading}>
         <div>
-          <p className={styles.sectionLabel}>Search history</p>
-          <p className={styles.sectionSummary}>
-            Cities you searched for most recently.
-          </p>
+          <p className={styles.sectionLabel}>{locale.sectionLabel}</p>
+          <p className={styles.sectionSummary}>{locale.sectionSummary}</p>
         </div>
       </div>
 
@@ -27,7 +26,7 @@ function SearchHistorySection({
           {searchHistory.map((city) => (
             <li className={styles.historyPanelItem} key={city}>
               <div className={styles.historyPanelCopy}>
-                <p className={styles.cardCategory}>Remembered city</p>
+                <p className={styles.cardCategory}>{locale.cardLabel}</p>
                 <h3>{city}</h3>
               </div>
               <div className={styles.historyPanelActions}>
@@ -36,15 +35,15 @@ function SearchHistorySection({
                   type="button"
                   onClick={() => onHistorySelect(city)}
                 >
-                  View forecast
+                  {locale.viewForecast}
                 </button>
                 <button
                   className={styles.historyDelete}
                   type="button"
-                  aria-label={`Delete ${city} from search history`}
+                  aria-label={locale.deleteAriaLabel(city)}
                   onClick={() => onHistoryDelete(city)}
                 >
-                  Delete
+                  {locale.deleteLabel}
                 </button>
               </div>
             </li>
@@ -52,8 +51,8 @@ function SearchHistorySection({
         </ul>
       ) : (
         <div className={styles.emptyState}>
-          <h3>No city history yet</h3>
-          <p>Your searched cities will appear here after you submit them.</p>
+          <h3>{locale.emptyTitle}</h3>
+          <p>{locale.emptyDescription}</p>
         </div>
       )}
     </section>

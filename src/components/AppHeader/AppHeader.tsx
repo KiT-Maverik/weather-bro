@@ -1,5 +1,6 @@
 import type { FormEvent, RefObject } from 'react'
 import styles from './AppHeader.module.css'
+import locale from './AppHeader.locale.ts'
 
 type AppHeaderProps = {
   query: string
@@ -29,7 +30,7 @@ function AppHeader({
   return (
     <header className={styles.appHeader}>
       <div className={styles.brandBlock}>
-        <h1>Weather bro</h1>
+        <h1>{locale.title}</h1>
       </div>
 
       <div className={styles.searchArea} ref={searchAreaRef}>
@@ -47,19 +48,19 @@ function AppHeader({
               value={query}
               onChange={(event) => onQueryChange(event.target.value)}
               onFocus={onSearchFocus}
-              placeholder="Enter a city name"
+              placeholder={locale.searchPlaceholder}
             />
           </label>
           <button className={styles.submitButton} type="submit">
-            Get forecast
+            {locale.searchSubmit}
           </button>
         </form>
 
         {isHistoryOpen && searchHistory.length > 0 ? (
           <div className={styles.searchHistoryDropdown}>
             <div className={styles.searchHistoryHeader}>
-              <p className={styles.sectionLabel}>Recent cities</p>
-              <span>{visibleSearchHistory.length} shown</span>
+              <p className={styles.sectionLabel}>{locale.recentCities}</p>
+              <span>{locale.shownCount(visibleSearchHistory.length)}</span>
             </div>
 
             {visibleSearchHistory.length > 0 ? (
@@ -77,18 +78,18 @@ function AppHeader({
                     <button
                       className={styles.historyDelete}
                       type="button"
-                      aria-label={`Delete ${item} from remembered cities`}
+                      aria-label={locale.deleteAriaLabel(item)}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => onHistoryDelete(item)}
                     >
-                      Delete
+                      {locale.deleteLabel}
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className={styles.searchHistoryEmpty}>
-                No remembered cities match the current text.
+                {locale.searchHistoryEmpty}
               </p>
             )}
           </div>
