@@ -1,4 +1,4 @@
-import locale from '../AppHeader.locale.ts'
+import locale from './SearchHistoryDropdown.locale.ts'
 import styles from './SearchHistoryDropdown.module.css'
 
 type SearchHistoryDropdownProps = {

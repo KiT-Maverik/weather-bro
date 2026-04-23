@@ -1,4 +1,4 @@
-import locale from '../AppHeader.locale.ts'
+import locale from './AppHeaderSearchForm.locale.ts'
 import styles from './AppHeaderSearchForm.module.css'
 import type { FormEvent } from 'react'
 
