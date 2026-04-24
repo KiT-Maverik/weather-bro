@@ -3,8 +3,10 @@ import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { page } from './config/constants/pages.constants.ts'
 import { readSearchHistory } from './config/store'
 import { createAppStore } from './config/store/store'
+import { createPageTitle } from './utils/createPageTitle.util.ts'
 
 vi.mock('./api/useWeatherForecast', () => ({
   default: vi.fn(() => ({
@@ -64,5 +66,17 @@ describe('App history clearing', () => {
     })
 
     expect(screen.queryByRole('button', { name: /undo/i })).not.toBeInTheDocument()
+  })
+
+  it('sets the forecast page title on the root route', () => {
+    renderAppWithHistory([], '/')
+
+    expect(document.title).toBe(createPageTitle(page.forecast))
+  })
+
+  it('sets the history page title on the history route', () => {
+    renderAppWithHistory([], '/history')
+
+    expect(document.title).toBe(createPageTitle(page.history))
   })
 })
