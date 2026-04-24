@@ -1,22 +1,15 @@
 import { useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import useWeatherForecast from '../api/useWeatherForecast'
 import ForecastSection from '../components/ForecastSection/ForecastSection'
 import { page } from '../config/constants/pages.constants.ts'
-import type { WeatherReport, WeatherStatus } from '../types/weather'
 import { createPageTitle } from '../utils/createPageTitle.util.ts'
 
-type ForecastPageProps = {
-  status: WeatherStatus
-  submittedCity: string
-  weatherReport: WeatherReport | null
-  errorMessage: string
-}
+function ForecastPage() {
+  const [searchParams] = useSearchParams()
+  const submittedCity = searchParams.get('city')?.trim() ?? ''
+  const { weatherReport, status, errorMessage } = useWeatherForecast(submittedCity)
 
-function ForecastPage({
-  status,
-  submittedCity,
-  weatherReport,
-  errorMessage,
-}: ForecastPageProps) {
   useEffect(() => {
     document.title = createPageTitle(page.forecast.title)
   }, [])

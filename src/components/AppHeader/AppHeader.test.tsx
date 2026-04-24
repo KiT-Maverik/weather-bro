@@ -1,63 +1,56 @@
-import type { ComponentProps } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { readSearchHistory } from '../../config/store'
 import { createAppStore } from '../../config/store/store'
 import AppHeader from './AppHeader'
 
-function renderAppHeader(overrides: Partial<ComponentProps<typeof AppHeader>> = {}) {
-  const store = createAppStore()
-  const props: ComponentProps<typeof AppHeader> = {
-    query: '',
-    onQueryChange: vi.fn(),
-    onSearchSubmit: vi.fn(),
-    onHistorySelect: vi.fn(),
-    ...overrides,
-  }
+function LocationProbe() {
+  const location = useLocation()
 
-  store.dispatch(readSearchHistory(['Kyiv', 'Lviv']))
+  return <p data-testid="location-probe">{`${location.pathname}${location.search}`}</p>
+}
+
+function renderAppHeader(route = '/', searchHistory = ['Kyiv', 'Lviv']) {
+  const store = createAppStore()
+  store.dispatch(readSearchHistory(searchHistory))
 
   return {
-    props,
     store,
     user: userEvent.setup(),
     ...render(
-      <Provider store={store}>
-        <AppHeader {...props} />
-      </Provider>,
+      <MemoryRouter initialEntries={[route]}>
+        <Provider store={store}>
+          <AppHeader />
+          <LocationProbe />
+        </Provider>
+      </MemoryRouter>,
     ),
   }
 }
 
 describe('AppHeader', () => {
   it('disables submit when query is empty or whitespace only', () => {
-    renderAppHeader({ query: '   ' })
+    renderAppHeader()
 
     expect(
       screen.getByRole('button', { name: /get forecast/i }),
     ).toBeDisabled()
   })
 
-  it('enables submit and forwards the form submit handler', async () => {
-    const { props } = renderAppHeader({ query: 'Kyiv' })
+  it('submits the typed city and navigates to the forecast URL', async () => {
+    const { user } = renderAppHeader()
 
-    const submitButton = screen.getByRole('button', { name: /get forecast/i })
-    const form = submitButton.closest('form')
+    await user.type(screen.getByRole('searchbox'), 'Kyiv')
+    await user.click(screen.getByRole('button', { name: /get forecast/i }))
 
-    expect(submitButton).toBeEnabled()
-    expect(form).not.toBeNull()
-
-    fireEvent.submit(form!)
-
-    expect(props.onSearchSubmit).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/?city=Kyiv')
   })
 
-  it('renders the dropdown and forwards history item actions', async () => {
-    const { user, props } = renderAppHeader({
-      query: '',
-    })
+  it('renders the dropdown and handles history item actions', async () => {
+    const { store, user } = renderAppHeader()
 
     await user.click(screen.getByRole('searchbox'))
     await user.click(
@@ -65,18 +58,18 @@ describe('AppHeader', () => {
         name: /delete lviv from remembered cities/i,
       }),
     )
-    expect(screen.queryByRole('button', { name: 'Lviv' })).not.toBeInTheDocument()
+
+    expect(store.getState().searchHistory.items).toEqual(['Kyiv'])
 
     await user.click(screen.getByRole('button', { name: 'Kyiv' }))
-    expect(props.onHistorySelect).toHaveBeenCalledWith('Kyiv')
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/?city=Kyiv')
   })
 
-  it('shows the empty dropdown state when history is open but no visible matches remain', () => {
-    renderAppHeader({
-      query: 'Rome',
-    })
+  it('shows the empty dropdown state when no visible matches remain', () => {
+    renderAppHeader('/?city=Rome')
 
     fireEvent.focus(screen.getByRole('searchbox'))
+
     expect(
       screen.getByText(/no remembered cities match the current text/i),
     ).toBeInTheDocument()

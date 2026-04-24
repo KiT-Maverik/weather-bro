@@ -8,7 +8,18 @@ export interface PageMeta {
 export const page = {
   forecast: {
     title: 'Forecast',
-    href: (city?: string) => `/${city ? `?city=${city}` : ''}`,
+    href: (city?: string) => {
+      const trimmedCity = city?.trim()
+
+      if (!trimmedCity) {
+        return '/'
+      }
+
+      const searchParams = new URLSearchParams()
+      searchParams.set('city', trimmedCity)
+
+      return `/?${searchParams.toString()}`
+    },
   },
   history: {
     title: 'History',

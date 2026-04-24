@@ -1,27 +1,30 @@
 import {
   cancelClear,
   deleteSearchQuery,
+  rememberSearchQuery,
   scheduleClear,
   useAppDispatch,
   useAppSelector,
 } from '../../config/store'
+import { useNavigate } from 'react-router-dom'
+import { page } from '../../config/constants/pages.constants.ts'
 import locale from './SearchHistorySection.locale.ts'
 import styles from './SearchHistorySection.module.css'
 
-type SearchHistorySectionProps = {
-  onHistorySelect: (value: string) => void
-}
-
-function SearchHistorySection({
-  onHistorySelect,
-}: SearchHistorySectionProps) {
+function SearchHistorySection() {
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const searchHistory = useAppSelector((state) => state.searchHistory.items)
   const canUndoClear = useAppSelector(
     (state) => state.searchHistory.undoSnapshot !== null,
   )
   const undoProgress = useAppSelector((state) => state.searchHistory.undoProgress)
   const isActionDisabled = searchHistory.length === 0 && !canUndoClear
+
+  function handleHistorySelect(city: string) {
+    dispatch(rememberSearchQuery(city))
+    navigate(page.forecast.href(city))
+  }
 
   return (
     <section className={styles.historySection}>
@@ -71,7 +74,7 @@ function SearchHistorySection({
                 <button
                   className={styles.historyActionButton}
                   type="button"
-                  onClick={() => onHistorySelect(city)}
+                  onClick={() => handleHistorySelect(city)}
                 >
                   {locale.viewForecast}
                 </button>

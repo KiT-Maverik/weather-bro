@@ -1,26 +1,25 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useAppSelector } from '../../config/store'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import {
+  rememberSearchQuery,
+  useAppDispatch,
+  useAppSelector,
+} from '../../config/store'
+import { page } from '../../config/constants/pages.constants.ts'
 import styles from './AppHeader.module.css'
 import locale from './AppHeader.locale.ts'
 import AppHeaderSearchForm from './AppHeaderSearchForm/AppHeaderSearchForm'
 import SearchHistoryDropdown from './SearchHistoryDropdown/SearchHistoryDropdown.tsx'
 
-export type AppHeaderProps = {
-  query: string
-  onQueryChange: (value: string) => void
-  onSearchSubmit: (event: FormEvent<HTMLFormElement>) => void
-  onHistorySelect: (value: string) => void
-}
-
-function AppHeader({
-  query,
-  onQueryChange,
-  onSearchSubmit,
-  onHistorySelect,
-}: AppHeaderProps) {
+function AppHeader() {
+  const [searchParams] = useSearchParams()
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
+  const [query, setQuery] = useState(searchParams.get('city')?.trim() ?? '')
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const searchAreaRef = useRef<HTMLDivElement>(null)
   const searchHistory = useAppSelector((state) => state.searchHistory.items)
+  const cityFromUrl = searchParams.get('city')?.trim() ?? ''
   const normalizedQuery = query.trim().toLowerCase()
   const visibleSearchHistory = normalizedQuery
     ? searchHistory.filter((item) =>
@@ -42,14 +41,30 @@ function AppHeader({
     }
   }, [])
 
+  useEffect(() => {
+    setQuery(cityFromUrl)
+  }, [cityFromUrl])
+
+  function submitCity(value: string) {
+    const trimmedValue = value.trim()
+
+    if (!trimmedValue) {
+      return
+    }
+
+    dispatch(rememberSearchQuery(trimmedValue))
+    navigate(page.forecast.href(trimmedValue))
+  }
+
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
     setIsHistoryOpen(false)
-    onSearchSubmit(event)
+    submitCity(query)
   }
 
   function handleHistorySelect(value: string) {
     setIsHistoryOpen(false)
-    onHistorySelect(value)
+    submitCity(value)
   }
 
   return (
@@ -61,7 +76,7 @@ function AppHeader({
       <div className={styles.searchArea} ref={searchAreaRef}>
         <AppHeaderSearchForm
           query={query}
-          onQueryChange={onQueryChange}
+          onQueryChange={setQuery}
           onSearchFocus={() => setIsHistoryOpen(true)}
           onSearchSubmit={handleSearchSubmit}
         />

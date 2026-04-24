@@ -1,24 +1,26 @@
-import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { readSearchHistory, scheduleClear } from '../../config/store'
 import { createAppStore } from '../../config/store/store'
 import SearchHistorySection from './SearchHistorySection'
 
+function LocationProbe() {
+  const location = useLocation()
+
+  return <p data-testid="location-probe">{`${location.pathname}${location.search}`}</p>
+}
+
 function renderSearchHistorySection(
-  overrides: Partial<ComponentProps<typeof SearchHistorySection>> = {},
   options: {
     initialHistory?: string[]
     shouldScheduleClear?: boolean
+    route?: string
   } = {},
 ) {
   const store = createAppStore()
-  const props: ComponentProps<typeof SearchHistorySection> = {
-    onHistorySelect: vi.fn(),
-    ...overrides,
-  }
 
   if (options.initialHistory) {
     store.dispatch(readSearchHistory(options.initialHistory))
@@ -29,13 +31,15 @@ function renderSearchHistorySection(
   }
 
   return {
-    props,
     store,
     user: userEvent.setup(),
     ...render(
-      <Provider store={store}>
-        <SearchHistorySection {...props} />
-      </Provider>,
+      <MemoryRouter initialEntries={[options.route ?? '/history']}>
+        <Provider store={store}>
+          <SearchHistorySection />
+          <LocationProbe />
+        </Provider>
+      </MemoryRouter>,
     ),
   }
 }
@@ -51,8 +55,8 @@ describe('SearchHistorySection', () => {
     expect(screen.getByRole('button', { name: /clear history/i })).toBeDisabled()
   })
 
-  it('renders history list and forwards actions', async () => {
-    const { props, user } = renderSearchHistorySection({}, {
+  it('renders history list and handles actions', async () => {
+    const { store, user } = renderSearchHistorySection({
       initialHistory: ['Kyiv', 'Lviv'],
     })
 
@@ -60,31 +64,27 @@ describe('SearchHistorySection', () => {
     expect(screen.getByText('Lviv')).toBeInTheDocument()
 
     await user.click(screen.getAllByRole('button', { name: /view forecast/i })[0])
-    expect(props.onHistorySelect).toHaveBeenCalledWith('Kyiv')
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/?city=Kyiv')
 
     await user.click(
       screen.getByRole('button', { name: /delete lviv from search history/i }),
     )
-    expect(screen.queryByText('Lviv')).not.toBeInTheDocument()
+    expect(store.getState().searchHistory.items).toEqual(['Kyiv'])
 
     await user.click(screen.getByRole('button', { name: /clear history/i }))
     expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument()
   })
 
   it('renders undo controls when history can be restored', async () => {
-    const { props, user } = renderSearchHistorySection(
-      {},
-      {
-        initialHistory: ['Kyiv'],
-        shouldScheduleClear: true,
-      },
-    )
+    const { user } = renderSearchHistorySection({
+      initialHistory: ['Kyiv'],
+      shouldScheduleClear: true,
+    })
 
     expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument()
     expect(screen.getByTestId('undo-progress-bar')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /undo/i }))
     expect(screen.getByText('Kyiv')).toBeInTheDocument()
-    expect(props.onHistorySelect).not.toHaveBeenCalled()
   })
 })

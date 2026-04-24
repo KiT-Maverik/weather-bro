@@ -8,17 +8,22 @@ import { readSearchHistory } from './config/store'
 import { createAppStore } from './config/store/store'
 import { createPageTitle } from './utils/createPageTitle.util.ts'
 
-vi.mock('./api/useWeatherForecast', () => ({
-  default: vi.fn(() => ({
+const { mockedUseWeatherForecast } = vi.hoisted(() => ({
+  mockedUseWeatherForecast: vi.fn(() => ({
     weatherReport: null,
     status: 'idle',
     errorMessage: '',
   })),
 }))
 
+vi.mock('./api/useWeatherForecast', () => ({
+  default: mockedUseWeatherForecast,
+}))
+
 describe('App history clearing', () => {
   beforeEach(() => {
     vi.useFakeTimers()
+    mockedUseWeatherForecast.mockClear()
   })
 
   afterEach(() => {
@@ -78,5 +83,11 @@ describe('App history clearing', () => {
     renderAppWithHistory([], '/history')
 
     expect(document.title).toBe(createPageTitle(page.history.title))
+  })
+
+  it('reads the forecast city from the URL parameter', () => {
+    renderAppWithHistory([], '/?city=Kyiv')
+
+    expect(mockedUseWeatherForecast).toHaveBeenCalledWith('Kyiv')
   })
 })

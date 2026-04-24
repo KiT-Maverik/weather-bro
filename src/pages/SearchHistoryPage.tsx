@@ -3,18 +3,14 @@ import SearchHistorySection from '../components/SearchHistorySection/SearchHisto
 import { page } from '../config/constants/pages.constants.ts'
 import { createPageTitle } from '../utils/createPageTitle.util.ts'
 
-type SearchHistoryPageProps = {
-  onHistorySelect: (value: string) => void
-}
-
-function SearchHistoryPage({ onHistorySelect }: SearchHistoryPageProps) {
+function SearchHistoryPage() {
   useEffect(() => {
     document.title = createPageTitle(page.history.title)
   }, [])
 
   return (
     <div role="tabpanel" id="history-panel" aria-labelledby="history-link">
-      <SearchHistorySection onHistorySelect={onHistorySelect} />
+      <SearchHistorySection />
     </div>
   )
 }
