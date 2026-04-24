@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import {
-  rememberSearchQuery,
-  useAppDispatch,
-  useAppSelector,
-} from '../../config/store'
-import { page } from '../../config/constants/pages.constants.ts'
+import { useSearchParams } from 'react-router-dom'
+import { useAppSelector } from '../../config/store'
+import useOpenForecast from '../../hooks/useOpenForecast'
 import styles from './AppHeader.module.css'
 import locale from './AppHeader.locale.ts'
 import AppHeaderSearchForm from './AppHeaderSearchForm/AppHeaderSearchForm'
@@ -15,8 +11,7 @@ function AppHeader() {
   const [searchParams] = useSearchParams()
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [query, setQuery] = useState(searchParams.get('city')?.trim() ?? '')
-  const dispatch = useAppDispatch()
-  const navigate = useNavigate()
+  const openForecast = useOpenForecast()
   const searchAreaRef = useRef<HTMLDivElement>(null)
   const searchHistory = useAppSelector((state) => state.searchHistory.items)
   const cityFromUrl = searchParams.get('city')?.trim() ?? ''
@@ -45,26 +40,15 @@ function AppHeader() {
     setQuery(cityFromUrl)
   }, [cityFromUrl])
 
-  function submitCity(value: string) {
-    const trimmedValue = value.trim()
-
-    if (!trimmedValue) {
-      return
-    }
-
-    dispatch(rememberSearchQuery(trimmedValue))
-    navigate(page.forecast.buildHref(trimmedValue))
-  }
-
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setIsHistoryOpen(false)
-    submitCity(query)
+    openForecast(query)
   }
 
   function handleHistorySelect(value: string) {
     setIsHistoryOpen(false)
-    submitCity(value)
+    openForecast(value)
   }
 
   return (
