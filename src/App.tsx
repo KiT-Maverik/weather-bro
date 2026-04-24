@@ -6,7 +6,7 @@ import AppHeader from './components/AppHeader/AppHeader'
 import { rememberSearchQuery, useAppDispatch } from './config/store'
 import ForecastPage from './pages/ForecastPage'
 import SearchHistoryPage from './pages/SearchHistoryPage'
-import {page} from "./config/constants/pages.constantts.ts";
+import {page} from "./config/constants/pages.constants.ts";
 
 function App() {
   const [query, setQuery] = useState('')
