@@ -1,18 +1,18 @@
 import { useState, type FormEvent } from 'react'
+import { NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import useWeatherForecast from './api/useWeatherForecast'
 import appStyles from './App.module.css'
 import AppHeader from './components/AppHeader/AppHeader'
-import ForecastSection from './components/ForecastSection/ForecastSection'
-import SearchHistorySection from './components/SearchHistorySection/SearchHistorySection'
 import { rememberSearchQuery, useAppDispatch } from './config/store'
-
-type AppTab = 'forecast' | 'history'
+import ForecastPage from './pages/ForecastPage'
+import SearchHistoryPage from './pages/SearchHistoryPage'
+import {page} from "./config/constants/pages.constantts.ts";
 
 function App() {
   const [query, setQuery] = useState('')
   const [submittedCity, setSubmittedCity] = useState('')
-  const [activeTab, setActiveTab] = useState<AppTab>('forecast')
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const { weatherReport, status, errorMessage } = useWeatherForecast(submittedCity)
 
   function rememberQuery(value: string) {
@@ -34,8 +34,8 @@ function App() {
 
     setQuery(trimmedValue)
     setSubmittedCity(trimmedValue)
-    setActiveTab('forecast')
     rememberQuery(trimmedValue)
+    navigate('/')
   }
 
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
@@ -57,59 +57,47 @@ function App() {
       />
 
       <main className={appStyles.content}>
-        <div className={appStyles.tabs} role="tablist" aria-label="Weather sections">
-          <button
-            className={`${appStyles.tabButton} ${
-              activeTab === 'forecast' ? appStyles.tabButtonActive : ''
-            }`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'forecast'}
-            aria-controls="forecast-panel"
-            id="forecast-tab"
-            onClick={() => setActiveTab('forecast')}
+        <nav className={appStyles.tabs} aria-label="Weather sections">
+          <NavLink
+            to={page.forecast.href}
+            end
+            id="forecast-link"
+            className={({ isActive }) =>
+              `${appStyles.tabButton} ${isActive ? appStyles.tabButtonActive : ''}`
+            }
           >
             Forecast
-          </button>
-          <button
-            className={`${appStyles.tabButton} ${
-              activeTab === 'history' ? appStyles.tabButtonActive : ''
-            }`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'history'}
-            aria-controls="history-panel"
-            id="history-tab"
-            onClick={() => setActiveTab('history')}
+          </NavLink>
+          <NavLink
+              to={page.history.href}
+            id="history-link"
+            className={({ isActive }) =>
+              `${appStyles.tabButton} ${isActive ? appStyles.tabButtonActive : ''}`
+            }
           >
             Search history
-          </button>
-        </div>
+          </NavLink>
+        </nav>
 
-        {activeTab === 'forecast' ? (
-          <div
-            className={appStyles.tabPanel}
-            role="tabpanel"
-            id="forecast-panel"
-            aria-labelledby="forecast-tab"
-          >
-            <ForecastSection
-              status={status}
-              submittedCity={submittedCity}
-              weatherReport={weatherReport}
-              errorMessage={errorMessage}
+        <div className={appStyles.tabPanel}>
+          <Routes>
+            <Route
+                path={page.forecast.href}
+              element={
+                <ForecastPage
+                  status={status}
+                  submittedCity={submittedCity}
+                  weatherReport={weatherReport}
+                  errorMessage={errorMessage}
+                />
+              }
             />
-          </div>
-        ) : (
-          <div
-            className={appStyles.tabPanel}
-            role="tabpanel"
-            id="history-panel"
-            aria-labelledby="history-tab"
-          >
-            <SearchHistorySection onHistorySelect={handleHistorySelect} />
-          </div>
-        )}
+            <Route
+                path={page.history.href}
+              element={<SearchHistoryPage onHistorySelect={handleHistorySelect} />}
+            />
+          </Routes>
+        </div>
       </main>
     </div>
   )

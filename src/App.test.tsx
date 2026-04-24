@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { readSearchHistory } from './config/store'
@@ -23,22 +24,22 @@ describe('App history clearing', () => {
     vi.useRealTimers()
   })
 
-  function renderAppWithHistory(searchHistory: string[]) {
+  function renderAppWithHistory(searchHistory: string[], route = '/') {
     const store = createAppStore()
 
     store.dispatch(readSearchHistory(searchHistory))
 
     return render(
-      <Provider store={store}>
-        <App />
-      </Provider>,
+      <MemoryRouter initialEntries={[route]}>
+        <Provider store={store}>
+          <App />
+        </Provider>
+      </MemoryRouter>,
     )
   }
 
   it('restores cleared history when undo is clicked within 5 seconds', async () => {
-    renderAppWithHistory(['Kyiv', 'Lviv'])
-
-    fireEvent.click(screen.getByRole('tab', { name: /search history/i }))
+    renderAppWithHistory(['Kyiv', 'Lviv'], '/history')
     fireEvent.click(screen.getByRole('button', { name: /clear history/i }))
 
     expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument()
@@ -53,9 +54,7 @@ describe('App history clearing', () => {
   })
 
   it('drops the undo option after 5 seconds', async () => {
-    renderAppWithHistory(['Odesa'])
-
-    fireEvent.click(screen.getByRole('tab', { name: /search history/i }))
+    renderAppWithHistory(['Odesa'], '/history')
     fireEvent.click(screen.getByRole('button', { name: /clear history/i }))
 
     expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument()
