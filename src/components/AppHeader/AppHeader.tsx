@@ -53,7 +53,7 @@ function AppHeader() {
     }
 
     dispatch(rememberSearchQuery(trimmedValue))
-    navigate(page.forecast.href(trimmedValue))
+    navigate(page.forecast.buildHref(trimmedValue))
   }
 
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {

@@ -6,8 +6,8 @@ import SearchHistoryPage from './pages/SearchHistoryPage'
 import { page } from './config/constants/pages.constants.ts'
 
 function App() {
-  const forecastHref = page.forecast.href()
-  const historyHref = page.history.href
+  const forecastHref = page.forecast.path
+  const historyHref = page.history.path
 
   return (
     <div className={appStyles.appShell}>

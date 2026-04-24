@@ -23,7 +23,7 @@ function SearchHistorySection() {
 
   function handleHistorySelect(city: string) {
     dispatch(rememberSearchQuery(city))
-    navigate(page.forecast.href(city))
+    navigate(page.forecast.buildHref(city))
   }
 
   return (
