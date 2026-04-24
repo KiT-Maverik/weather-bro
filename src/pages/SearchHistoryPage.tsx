@@ -9,7 +9,7 @@ type SearchHistoryPageProps = {
 
 function SearchHistoryPage({ onHistorySelect }: SearchHistoryPageProps) {
   useEffect(() => {
-    document.title = createPageTitle(page.history)
+    document.title = createPageTitle(page.history.title)
   }, [])
 
   return (

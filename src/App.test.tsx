@@ -71,12 +71,12 @@ describe('App history clearing', () => {
   it('sets the forecast page title on the root route', () => {
     renderAppWithHistory([], '/')
 
-    expect(document.title).toBe(createPageTitle(page.forecast))
+    expect(document.title).toBe(createPageTitle(page.forecast.title))
   })
 
   it('sets the history page title on the history route', () => {
     renderAppWithHistory([], '/history')
 
-    expect(document.title).toBe(createPageTitle(page.history))
+    expect(document.title).toBe(createPageTitle(page.history.title))
   })
 })

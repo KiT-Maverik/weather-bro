@@ -3,10 +3,15 @@ import { NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import useWeatherForecast from './api/useWeatherForecast'
 import appStyles from './App.module.css'
 import AppHeader from './components/AppHeader/AppHeader'
+import type { PageMetaValue } from './config/constants/pages.constants.ts'
 import { rememberSearchQuery, useAppDispatch } from './config/store'
 import ForecastPage from './pages/ForecastPage'
 import SearchHistoryPage from './pages/SearchHistoryPage'
-import {page} from "./config/constants/pages.constants.ts";
+import { page } from './config/constants/pages.constants.ts'
+
+function resolvePageMetaValue(value: PageMetaValue, ...args: any[]) {
+  return typeof value === 'function' ? value(...args) : value
+}
 
 function App() {
   const [query, setQuery] = useState('')
@@ -14,6 +19,8 @@ function App() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { weatherReport, status, errorMessage } = useWeatherForecast(submittedCity)
+  const forecastHref = resolvePageMetaValue(page.forecast.href)
+  const historyHref = resolvePageMetaValue(page.history.href)
 
   function rememberQuery(value: string) {
     const trimmedValue = value.trim()
@@ -35,7 +42,7 @@ function App() {
     setQuery(trimmedValue)
     setSubmittedCity(trimmedValue)
     rememberQuery(trimmedValue)
-    navigate('/')
+    navigate(forecastHref)
   }
 
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
@@ -59,7 +66,7 @@ function App() {
       <main className={appStyles.content}>
         <nav className={appStyles.tabs} aria-label="Weather sections">
           <NavLink
-            to={page.forecast.href}
+            to={forecastHref}
             end
             id="forecast-link"
             className={({ isActive }) =>
@@ -69,7 +76,7 @@ function App() {
             Forecast
           </NavLink>
           <NavLink
-              to={page.history.href}
+            to={historyHref}
             id="history-link"
             className={({ isActive }) =>
               `${appStyles.tabButton} ${isActive ? appStyles.tabButtonActive : ''}`
@@ -82,7 +89,7 @@ function App() {
         <div className={appStyles.tabPanel}>
           <Routes>
             <Route
-                path={page.forecast.href}
+              path={forecastHref}
               element={
                 <ForecastPage
                   status={status}
@@ -93,7 +100,7 @@ function App() {
               }
             />
             <Route
-                path={page.history.href}
+              path={historyHref}
               element={<SearchHistoryPage onHistorySelect={handleHistorySelect} />}
             />
           </Routes>

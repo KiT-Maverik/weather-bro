@@ -18,7 +18,7 @@ function ForecastPage({
   errorMessage,
 }: ForecastPageProps) {
   useEffect(() => {
-    document.title = createPageTitle(page.forecast)
+    document.title = createPageTitle(page.forecast.title)
   }, [])
 
   return (
