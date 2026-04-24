@@ -10,23 +10,22 @@ import {
   UNDO_CLEAR_DURATION_MS,
 } from './searchHistory.slice'
 
-let clearTimeoutId: number | null = null
-let undoProgressIntervalId: number | null = null
-
-function clearUndoTimers() {
-  if (clearTimeoutId !== null) {
-    window.clearTimeout(clearTimeoutId)
-    clearTimeoutId = null
-  }
-
-  if (undoProgressIntervalId !== null) {
-    window.clearInterval(undoProgressIntervalId)
-    undoProgressIntervalId = null
-  }
-}
-
 export function createSearchHistoryListenerMiddleware() {
   const searchHistoryListenerMiddleware = createListenerMiddleware()
+  let clearTimeoutId: number | null = null
+  let undoProgressIntervalId: number | null = null
+
+  function clearUndoTimers() {
+    if (clearTimeoutId !== null) {
+      window.clearTimeout(clearTimeoutId)
+      clearTimeoutId = null
+    }
+
+    if (undoProgressIntervalId !== null) {
+      window.clearInterval(undoProgressIntervalId)
+      undoProgressIntervalId = null
+    }
+  }
 
   searchHistoryListenerMiddleware.startListening({
     actionCreator: scheduleClear,
